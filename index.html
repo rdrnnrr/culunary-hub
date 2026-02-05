@@ -1391,6 +1391,11 @@
         };
         
         async function performDelete(type, id) {
+            const btn = document.getElementById('confirm-delete-button');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Deleting...';
+
             try {
                 const collRef = getCollectionRef(type + 's');
                 if(!collRef) throw new Error("User not authenticated.");
@@ -1404,8 +1409,11 @@
             } catch (error) {
                 console.error(`Error deleting ${type}:`, error);
                 alert(`Could not delete ${type}. It might be in use in a recipe or order.`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+                closeModal('delete-confirm-modal');
             }
-            closeModal('delete-confirm-modal');
         }
 
         // --- Helper & Calculation Functions ---
@@ -1645,6 +1653,17 @@
         window.addEventListener('click', (event) => {
             if (event.target.classList.contains('modal-backdrop')) {
                 closeModal(event.target.id);
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal-backdrop');
+                openModals.forEach(modal => {
+                    if (modal.style.display === 'flex') {
+                        closeModal(modal.id);
+                    }
+                });
             }
         });
 
